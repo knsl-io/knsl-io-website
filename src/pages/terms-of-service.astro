@@ -1,0 +1,33 @@
+---
+import PageHeader from "../components/PageHeader.astro";
+import Base from "../layouts/Base.astro";
+import { siteInfo } from "../lib/site";
+---
+<Base title="Terms of Service" path="/terms-of-service">
+    <PageHeader title="Terms of Service" />
+
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <article class="prose-journal max-w-[68ch]">
+            <p>Last updated: October 31, 2026</p>
+            <p>These terms apply to the knsl.io website, published by KNSL (Alexis Kinsella). By using the site you accept them. If you do not agree, please stop using the site.</p>
+
+            <h2 id="the-site">The site</h2>
+            <p>knsl.io presents KNSL and the products it publishes. It is provided &ldquo;as is&rdquo;, without warranty of any kind, and may change or become unavailable at any time.</p>
+
+            <h2 id="other-sites">Products and other sites</h2>
+            <p>The products listed here (The Serving Stack, KubeDojo, knsl.dev, ScribeFlow, PixHive) are separate websites or apps, each with its own terms and privacy policy. Links to third-party sites are provided for convenience; KNSL is not responsible for their content.</p>
+
+            <h2 id="intellectual-property">Intellectual property</h2>
+            <p>The texts, logos and design of this site belong to KNSL. You may link to the site and quote short extracts with attribution; any other reuse needs prior written permission.</p>
+
+            <h2 id="liability">Liability</h2>
+            <p>To the extent permitted by law, KNSL is not liable for damage resulting from the use of, or the inability to use, this site or the information it contains.</p>
+
+            <h2 id="law">Applicable law</h2>
+            <p>These terms are governed by French law.</p>
+
+            <h2 id="contact">Contact</h2>
+            <p>Questions about these terms: <a href={`mailto:${siteInfo.email}`}>{siteInfo.email}</a>. See also the <a href="/privacy-policy">Privacy Policy</a> and the <a href="/cookie-policy">Cookie Policy</a>.</p>
+        </article>
+    </div>
+</Base>

@@ -1,0 +1,51 @@
+---
+import ProductCover from "../components/ProductCover.astro";
+import ProductShortList from "../components/ProductShortList.astro";
+import Base from "../layouts/Base.astro";
+import { type GroupId, groups, products, siteInfo } from "../lib/site";
+
+const inGroup = (id: GroupId) => products.filter((product) => product.group === id);
+
+// Rendered in the page, so crawlers get it without running JavaScript; `<` escaped so the data cannot close the tag
+const organization = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: siteInfo.name,
+    url: siteInfo.baseUrl,
+    logo: `${siteInfo.baseUrl}/images/knsl-logo.png`,
+    founder: { "@type": "Person", name: siteInfo.creator },
+    sameAs: [siteInfo.social.x.url, siteInfo.social.youtube, ...products.filter((product) => !product.legacy).map((product) => product.url)],
+}).replace(/</g, "\\u003c");
+---
+<Base path="/">
+    <script type="application/ld+json" set:html={organization} />
+
+    <section class="mx-auto max-w-5xl px-4 pt-16 pb-10 sm:px-6 sm:pt-24 sm:pb-14 lg:px-8">
+        <h1 class="motion-rise max-w-5xl font-display text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-balance sm:text-7xl">
+            In-depth learning resources and <span class="signal-mark">tools</span> for software engineers.
+        </h1>
+        <p style="--delay: 80ms" class="motion-rise mt-8 max-w-2xl text-lg leading-relaxed text-pretty text-muted sm:text-xl">
+            KNSL publishes long-form guides on inference engineering and Kubernetes, and builds AI-powered tools along the way, such as audio transcription.
+        </p>
+    </section>
+
+    <!-- Learning products as two flat covers (signal colour, then ink); projects and blog as short lists below. -scroll-mt-4 offsets the global 5rem scroll padding so a section lands right under the 4rem header -->
+    <section id="learning" aria-labelledby="learning-heading" class="mx-auto max-w-5xl -scroll-mt-4 px-4 pt-4 sm:px-6 lg:px-8">
+        <h2 id="learning-heading" class="sr-only">{groups.find((group) => group.id === "learning")?.title}</h2>
+        <div class="grid gap-3 md:grid-cols-2">
+            {inGroup("learning").map((product, index) => (
+                <ProductCover product={product} tone={index % 2 === 0 ? "signal" : "ink"} delay={200 + index * 90} />
+            ))}
+        </div>
+    </section>
+
+    <div style="--delay: 420ms" class="motion-rise mx-auto grid max-w-5xl gap-10 px-4 pt-14 sm:px-6 md:grid-cols-2 lg:px-8">
+        {groups.filter((group) => group.id !== "learning").map((group) => (
+            <section id={group.id} aria-labelledby={`${group.id}-heading`} class="-scroll-mt-4">
+                <h2 id={`${group.id}-heading`} class="font-display text-xl font-semibold tracking-[-0.03em] text-ink">{group.title}</h2>
+                <p class="mt-1 mb-4 text-sm text-muted">{group.intro}</p>
+                <ProductShortList products={inGroup(group.id)} />
+            </section>
+        ))}
+    </div>
+</Base>

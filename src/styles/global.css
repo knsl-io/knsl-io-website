@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+@plugin "@tailwindcss/typography";
+
+/*
+ * Design B "Chalk" (see docs/design/README.md). Every colour is a runtime variable so the theme switch
+ * (light / dark / system) only swaps values: bare :root is light, the media query is dark-by-system unless the
+ * reader chose light, and [data-theme="dark"] is an explicit dark choice.
+ */
+:root {
+    --page: #f1f0ec;
+    --sheet: #f8f7f3;
+    --line: #dddbd3;
+    --ink: #121314;
+    --body: #2c2e31;
+    --muted: #66686c;
+    --chip: #dcd6c0;
+    --chip-ink: #121314;
+    --accent: #c7e02b;
+    --signal: #f0d43a;
+    --on-signal: #121314;
+    /* Resolved on :root in each theme, so .on-ink can swap ink and page without a cycle */
+    --inverse-bg: var(--ink);
+    --inverse-fg: var(--page);
+    --code: #121314;
+    --code-ink: #e9e8e2;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --page: #141412;
+        --sheet: #1c1c19;
+        --line: #2d2c28;
+        --ink: #ecebe5;
+        --body: #cfcdc5;
+        --muted: #9a978e;
+        --chip: #343022;
+        --chip-ink: #eae3d0;
+        --accent: #d3f53a;
+        --signal: #e6cb3c;
+        --on-signal: #141412;
+        --code: #0d0d0b;
+        --code-ink: #e4e2da;
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --page: #141412;
+    --sheet: #1c1c19;
+    --line: #2d2c28;
+    --ink: #ecebe5;
+    --body: #cfcdc5;
+    --muted: #9a978e;
+    --chip: #343022;
+    --chip-ink: #eae3d0;
+    --accent: #d3f53a;
+    --signal: #e6cb3c;
+    --on-signal: #141412;
+    --code: #0d0d0b;
+    --code-ink: #e4e2da;
+    color-scheme: dark;
+}
+
+@theme inline {
+    /* Self-hosted through Fontsource (imported in src/layouts/Base.astro) */
+    --font-display: "Funnel Display", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Funnel Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-mono: "Fragment Mono", ui-monospace, Menlo, Monaco, "Cascadia Mono", "Courier New", monospace;
+    --color-page: var(--page);
+    --color-sheet: var(--sheet);
+    --color-line: var(--line);
+    --color-ink: var(--ink);
+    --color-body: var(--body);
+    --color-muted: var(--muted);
+    --color-chip: var(--chip);
+    --color-chip-ink: var(--chip-ink);
+    --color-accent: var(--accent);
+    --color-signal: var(--signal);
+    --color-on-signal: var(--on-signal);
+    --color-code: var(--code);
+    --color-code-ink: var(--code-ink);
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--line, currentcolor);
+    }
+
+    html {
+        scroll-padding-top: 5rem;
+    }
+
+    /* Header links to the home page sections glide instead of jumping */
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+
+    body {
+        @apply bg-page text-ink antialiased;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background: var(--chip);
+        color: var(--chip-ink);
+    }
+}
+
+@layer components {
+    /*
+     * knsl.io's own colour (lemon; alternatives such as signal gold in docs/design/README.md). A block with
+     * .on-signal sits on the signal colour and remaps the text tokens, so components inside it need no variant.
+     */
+    .on-signal {
+        background: var(--signal);
+        --ink: var(--on-signal);
+        --body: var(--on-signal);
+        --muted: color-mix(in oklab, var(--on-signal) 72%, var(--signal));
+        --line: color-mix(in oklab, var(--on-signal) 22%, var(--signal));
+        --chip: color-mix(in oklab, var(--on-signal) 12%, var(--signal));
+        --chip-ink: var(--on-signal);
+        color: var(--on-signal);
+    }
+
+    /* A block on ink (chalk in dark mode): the theme inverted, used for the second product cover */
+    .on-ink {
+        background: var(--inverse-bg);
+        --ink: var(--inverse-fg);
+        --body: var(--inverse-fg);
+        --muted: color-mix(in oklab, var(--inverse-fg) 68%, var(--inverse-bg));
+        --line: color-mix(in oklab, var(--inverse-fg) 20%, var(--inverse-bg));
+        --chip: color-mix(in oklab, var(--inverse-fg) 12%, var(--inverse-bg));
+        --chip-ink: var(--inverse-fg);
+        color: var(--inverse-fg);
+    }
+
+    /* Thick signal underline for one word of a headline */
+    .signal-mark {
+        background: linear-gradient(var(--signal), var(--signal)) no-repeat left bottom / 100% 0.11em;
+        box-decoration-break: clone;
+        /* Hovering it is a visual effect, not text to select: keep the arrow */
+        cursor: default;
+        transition: background-size 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+    }
+
+    /* Hovering the word thickens the underline into a highlighter band */
+    .signal-mark:hover {
+        background-size: 100% 0.3em;
+    }
+
+    /*
+     * One load sequence, nothing on scroll: the headline rises, its underline draws in, then the covers and lists
+     * follow (delays via --delay). Skipped entirely when the reader asks for reduced motion.
+     */
+    @media (prefers-reduced-motion: no-preference) {
+        @keyframes knsl-rise {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+        }
+
+        @keyframes knsl-draw {
+            from {
+                background-size: 0% 0.11em;
+            }
+        }
+
+        .motion-rise {
+            animation: knsl-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms) both;
+        }
+
+        .motion-rise .signal-mark {
+            /* backwards, not both: once drawn, the hover transition must own background-size again */
+            animation: knsl-draw 0.6s cubic-bezier(0.6, 0, 0.2, 1) 0.5s backwards;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .signal-mark {
+            transition: none;
+        }
+    }
+
+    /* Long-form reading */
+    .prose-journal {
+        @apply prose prose-lg max-w-none font-sans;
+        --tw-prose-body: var(--body);
+        --tw-prose-headings: var(--ink);
+        --tw-prose-lead: var(--muted);
+        --tw-prose-links: var(--ink);
+        --tw-prose-bold: var(--ink);
+        --tw-prose-counters: var(--muted);
+        --tw-prose-bullets: var(--muted);
+        --tw-prose-quotes: var(--body);
+        --tw-prose-quote-borders: var(--chip);
+        --tw-prose-hr: var(--line);
+        --tw-prose-captions: var(--muted);
+        --tw-prose-code: var(--ink);
+        --tw-prose-th-borders: var(--line);
+        --tw-prose-td-borders: var(--line);
+        line-height: 1.75;
+        /* Long bare URLs in old posts would otherwise widen the page on phones */
+        overflow-wrap: break-word;
+    }
+
+    .prose-journal :where(h1, h2, h3, h4) {
+        @apply font-display font-semibold tracking-tight;
+        scroll-margin-top: 6rem;
+    }
+
+    .prose-journal :where(a) {
+        overflow-wrap: anywhere;
+        @apply underline decoration-muted/50 underline-offset-2 transition-colors hover:decoration-ink;
+    }
+
+    .prose-journal :where(code):not(pre code) {
+        @apply rounded border border-line bg-sheet px-1 py-0.5 font-mono text-[0.85em] font-normal before:content-none after:content-none;
+    }
+
+    .prose-journal blockquote {
+        border-inline-start-color: var(--chip);
+    }
+
+    .prose-journal img {
+        @apply rounded-[3px];
+    }
+
+    .prose-journal iframe {
+        @apply aspect-video h-auto w-full rounded-[3px] border-0;
+    }
+
+    .btn-solid {
+        @apply inline-flex items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-page transition-opacity hover:opacity-85;
+    }
+
+    .btn-quiet {
+        @apply inline-flex items-center rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sheet;
+    }
+}
+
+/* Theme switch: the icon of the current theme, picked from the data-theme the bootstrap script sets before paint */
+.theme-icon {
+    display: none;
+}
+
+:root:not([data-theme]) .theme-icon-system,
+:root[data-theme="light"] .theme-icon-light,
+:root[data-theme="dark"] .theme-icon-dark {
+    display: block;
+}
+
+/* Mobile menu (a modal <dialog>): the page behind does not scroll; the panel slides in from the right */
+html:has(dialog[open]) {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mobile-menu,
+    .mobile-menu::backdrop {
+        transition:
+            translate 0.2s,
+            opacity 0.2s,
+            display 0.2s allow-discrete,
+            overlay 0.2s allow-discrete;
+    }
+
+    .mobile-menu {
+        translate: 100% 0;
+    }
+
+    .mobile-menu[open] {
+        translate: 0 0;
+    }
+
+    .mobile-menu::backdrop {
+        opacity: 0;
+    }
+
+    .mobile-menu[open]::backdrop {
+        opacity: 1;
+    }
+
+    @starting-style {
+        .mobile-menu[open] {
+            translate: 100% 0;
+        }
+
+        .mobile-menu[open]::backdrop {
+            opacity: 0;
+        }
+    }
+}

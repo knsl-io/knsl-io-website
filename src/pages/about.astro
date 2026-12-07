@@ -1,0 +1,22 @@
+---
+import PageHeader from "../components/PageHeader.astro";
+import Base from "../layouts/Base.astro";
+import { siteInfo } from "../lib/site";
+---
+<Base title="About" path="/about" description="KNSL is the independent studio of Alexis Kinsella, publishing in-depth learning resources and tools for software engineers.">
+    <PageHeader title="About" description="An independent studio for engineers who like to understand how things work." />
+
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <article class="prose-journal max-w-[68ch]">
+            <p>I'm Alexis Kinsella, a software engineer, and KNSL is my independent studio. I have been writing about what I build since 2005: languages (Rust, Go, Python, TypeScript), container orchestration, data, and cloud platforms.</p>
+            <p>Through KNSL I publish long-form, depth-first learning resources:</p>
+            <ul>
+                <li><p><a href="https://theservingstack.com">The Serving Stack</a>: inference engineering and AI in production, from inference engines and quantization to GPUs and serving at scale.</p></li>
+                <li><p><a href="https://kubedojo.com">KubeDojo</a>: deep-dive guides, certification courses and real-world patterns for the Kubernetes ecosystem.</p></li>
+                <li><p><a href="https://knsl.dev">knsl.dev</a>: the engineering journal, nearly two decades of notes from building software.</p></li>
+            </ul>
+            <p>Along the way I also built a few tools, <a href="https://scribeflow.io">ScribeFlow</a> (AI transcription) and <a href="https://pixhive.io">PixHive</a> (image conversion), which remain online.</p>
+            <p>To get in touch, write to me at <a href={`mailto:${siteInfo.email}`}>{siteInfo.email}</a>.</p>
+        </article>
+    </div>
+</Base>

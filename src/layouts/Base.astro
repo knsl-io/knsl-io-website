@@ -1,0 +1,74 @@
+---
+import "@fontsource/funnel-display/500.css";
+import "@fontsource/funnel-display/600.css";
+import "@fontsource/funnel-display/700.css";
+import "@fontsource/funnel-sans/400.css";
+import "@fontsource/funnel-sans/500.css";
+import "@fontsource/funnel-sans/600.css";
+import "@fontsource/fragment-mono/400.css";
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { siteInfo } from "../lib/site";
+
+interface Props {
+    /** Page title, shown as "<title> | KNSL"; the home page leaves it out and gets the site title */
+    title?: string;
+    description?: string;
+    /** Canonical path, e.g. /about; leave out for pages that should not declare one (404) */
+    path?: string;
+}
+
+const { title, description = siteInfo.description, path } = Astro.props;
+const fullTitle = title ? `${title} | ${siteInfo.name}` : siteInfo.title;
+const canonical = path === undefined ? undefined : path === "/" ? siteInfo.baseUrl : `${siteInfo.baseUrl}${path}`;
+const socialImage = `${siteInfo.baseUrl}/images/social-preview.png`;
+---
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{fullTitle}</title>
+        <meta name="description" content={description} />
+        {canonical && <link rel="canonical" href={canonical} />}
+        <meta name="application-name" content={siteInfo.name} />
+        <meta name="author" content={siteInfo.creator} />
+        <meta name="referrer" content="no-referrer-when-downgrade" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f0ec" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141412" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-icon.png" />
+        <link rel="sitemap" href="/sitemap.xml" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={siteInfo.name} />
+        <meta property="og:url" content={canonical ?? siteInfo.baseUrl} />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={socialImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="KNSL: in-depth learning resources and tools for software engineers" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content={siteInfo.social.x.handle} />
+        <meta name="twitter:image" content={socialImage} />
+
+        <!-- Applies the reader's saved theme before first paint, so a dark choice never flashes light. Must match ThemeSwitch.astro. -->
+        <script is:inline>try{var t=localStorage.getItem('knsl-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+        {import.meta.env.PROD && <script is:inline defer src={siteInfo.umami.scriptUrl} data-website-id={siteInfo.umami.websiteId}></script>}
+        <slot name="head" />
+    </head>
+    <body class="flex min-h-screen w-full flex-col overflow-x-clip font-sans">
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-lg focus:bg-sheet focus:px-4 focus:py-2 focus:text-ink">
+            Skip to content
+        </a>
+        <Header />
+        <main id="main" class="mx-auto w-full grow">
+            <slot />
+        </main>
+        <Footer />
+    </body>
+</html>

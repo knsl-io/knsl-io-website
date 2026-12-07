@@ -1,0 +1,32 @@
+---
+import { type Product } from "../lib/site";
+
+/** Secondary products as a short list: name and tagline, host on the right, the whole row links out. */
+interface Props {
+    products: Product[];
+}
+
+const { products } = Astro.props;
+---
+<ul>
+    {products.map((product) => (
+        <li class="group relative flex items-baseline justify-between gap-4 border-t border-line py-3">
+            <p class="min-w-0 text-body">
+                <a href={product.url} target="_blank" rel="noopener" class="font-display font-semibold text-ink underline decoration-transparent decoration-4 underline-offset-[5px] transition-colors duration-300 group-hover:decoration-signal motion-reduce:transition-none">
+                    <span class="absolute inset-0"></span>
+                    {product.name}
+                </a>{" "}
+                {product.tagline}
+                {product.secondaryLink && (
+                    <>
+                        {" "}
+                        <a href={product.secondaryLink.url} target="_blank" rel="noopener" class="relative z-10 text-sm whitespace-nowrap text-muted underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
+                            {product.secondaryLink.label}
+                        </a>
+                    </>
+                )}
+            </p>
+            <span class="shrink-0 font-mono text-xs text-muted">{product.host}</span>
+        </li>
+    ))}
+</ul>

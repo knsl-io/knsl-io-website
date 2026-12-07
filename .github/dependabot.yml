@@ -1,0 +1,23 @@
+# Keeps the SHA-pinned actions and the npm dependencies current (one grouped PR a week each).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Only releases at least two weeks old: time for a bad or compromised release to be caught and pulled.
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      dependencies:
+        patterns: ["*"]

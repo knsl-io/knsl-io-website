@@ -1,0 +1,85 @@
+---
+import Icon from "./Icon.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+import Wordmark from "./Wordmark.astro";
+
+const navigation: { name: string; href: string }[] = [
+    { name: "Learning", href: "/#learning" },
+    { name: "Projects", href: "/#projects" },
+    { name: "Blog", href: "/#blog" },
+    { name: "About", href: "/about" },
+    { name: "Contact", href: "/contact" },
+];
+
+const pathname = Astro.url.pathname.replace(/\.html$/, "");
+const current = (href: string) => (!href.startsWith("/#") && pathname === href ? "page" : undefined);
+---
+<header data-header class="sticky top-0 z-50 border-b border-transparent bg-page/90 backdrop-blur transition-colors data-scrolled:border-line">
+    <nav class="mx-auto flex h-16 max-w-5xl items-center gap-6 px-4 sm:px-6 lg:px-8" aria-label="Global">
+        <a href="/" class="shrink-0">
+            <span class="sr-only">KNSL home</span>
+            <Wordmark />
+        </a>
+
+        <div class="hidden grow items-center gap-1 md:flex">
+            {navigation.map((item) => (
+                <a
+                    href={item.href}
+                    aria-current={current(item.href)}
+                    class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:bg-chip aria-[current=page]:text-chip-ink"
+                >
+                    {item.name}
+                </a>
+            ))}
+        </div>
+
+        <div class="ml-auto flex items-center gap-1 md:ml-0">
+            <ThemeSwitch />
+            <button type="button" data-menu-open class="rounded-lg p-2 text-muted transition-colors hover:text-ink md:hidden">
+                <span class="sr-only">Open main menu</span>
+                <Icon name="bars" class="size-6" />
+            </button>
+        </div>
+    </nav>
+
+    <dialog data-menu aria-label="Main menu" class="mobile-menu fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto border-l border-line bg-page px-6 py-4 text-ink backdrop:bg-black/30 sm:max-w-sm md:hidden">
+        <div class="flex h-8 items-center justify-between">
+            <a href="/">
+                <span class="sr-only">KNSL home</span>
+                <Wordmark />
+            </a>
+            <button type="button" data-menu-close class="-m-2 rounded-md p-2 text-muted hover:text-ink">
+                <span class="sr-only">Close menu</span>
+                <Icon name="x-mark" class="size-6" />
+            </button>
+        </div>
+        <div class="mt-6 space-y-1">
+            {navigation.map((item) => (
+                <a
+                    href={item.href}
+                    aria-current={current(item.href)}
+                    class="-mx-3 flex items-center justify-between rounded-lg px-3 py-2.5 text-base font-semibold text-ink hover:bg-sheet aria-[current=page]:bg-chip aria-[current=page]:text-chip-ink"
+                >
+                    {item.name}
+                </a>
+            ))}
+        </div>
+    </dialog>
+</header>
+
+<script>
+    // The bottom border only appears once content scrolls under the sticky header
+    const header = document.querySelector<HTMLElement>("[data-header]");
+    const onScroll = () => header?.toggleAttribute("data-scrolled", window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // Mobile menu: a native modal <dialog> (focus trap, Escape and inert page come with it)
+    const menu = document.querySelector<HTMLDialogElement>("[data-menu]");
+    document.querySelector("[data-menu-open]")?.addEventListener("click", () => menu?.showModal());
+    document.querySelector("[data-menu-close]")?.addEventListener("click", () => menu?.close());
+    menu?.addEventListener("click", (event) => {
+        // A click on the backdrop targets the dialog itself; a link click navigates, close first
+        if (event.target === menu || (event.target as Element).closest("a")) menu.close();
+    });
+</script>

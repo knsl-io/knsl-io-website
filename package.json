@@ -1,0 +1,39 @@
+{
+  "name": "knsl-io-website",
+  "private": true,
+  "type": "module",
+  "version": "3.0.0",
+  "description": "knsl.io, the KNSL studio site: what KNSL publishes and builds.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "biome lint .",
+    "test": "vitest run",
+    "test:ci": "vitest run --reporter=default --reporter=github-actions",
+    "smoke": "scripts/smoke-test.sh",
+    "verify": "npm run lint && npm run check && npm test && npm run build && npm run smoke && npm audit --omit=dev"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "@fontsource/fragment-mono": "5.3.1",
+    "@fontsource/funnel-display": "5.3.1",
+    "@fontsource/funnel-sans": "5.3.1",
+    "@tailwindcss/typography": "0.5.20",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.14",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "2.6.10",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "postcss-selector-parser": "^6.1.5"
+  }
+}

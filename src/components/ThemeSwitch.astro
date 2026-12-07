@@ -1,0 +1,49 @@
+---
+import Icon from "./Icon.astro";
+
+/**
+ * A single icon showing the current theme; each click cycles light, dark, system. Which icon shows is decided by CSS
+ * from the `data-theme` the bootstrap script in Base.astro sets before first paint, so the right one never flashes.
+ */
+---
+<button type="button" data-theme-switch class="rounded-lg p-2 text-muted transition-colors hover:text-ink">
+    <Icon name="sun" class="theme-icon theme-icon-light size-5" />
+    <Icon name="moon" class="theme-icon theme-icon-dark size-5" />
+    <Icon name="computer" class="theme-icon theme-icon-system size-5" />
+</button>
+
+<script>
+    type Theme = "light" | "dark" | "system";
+
+    // Same key as the bootstrap script in Base.astro
+    const STORAGE_KEY = "knsl-theme";
+    const order: Theme[] = ["light", "dark", "system"];
+    const labels: Record<Theme, string> = { light: "Light", dark: "Dark", system: "System" };
+    const root = document.documentElement;
+
+    const current = (): Theme => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : "system");
+    const following = (theme: Theme): Theme => order[(order.indexOf(theme) + 1) % order.length]!;
+
+    function describe(button: HTMLButtonElement) {
+        const theme = current();
+        const description = `Theme: ${labels[theme]}. Switch to ${labels[following(theme)].toLowerCase()}`;
+        button.title = description;
+        button.setAttribute("aria-label", description);
+    }
+
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-switch]")) {
+        describe(button);
+        button.addEventListener("click", () => {
+            const next = following(current());
+            try {
+                if (next === "system") localStorage.removeItem(STORAGE_KEY);
+                else localStorage.setItem(STORAGE_KEY, next);
+            } catch {
+                // Storage unavailable (private mode, blocked): the choice still applies for this page view
+            }
+            if (next === "system") delete root.dataset.theme;
+            else root.dataset.theme = next;
+            describe(button);
+        });
+    }
+</script>

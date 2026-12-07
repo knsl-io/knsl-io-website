@@ -1,0 +1,36 @@
+---
+import { type Product } from "../lib/site";
+import Icon from "./Icon.astro";
+
+/**
+ * A flagship product as a flat book cover: name, tagline and topics, the whole cover links to its site.
+ * `tone` picks the cover colour: the signal colour or ink (which turns chalk in dark mode).
+ */
+interface Props {
+    product: Product;
+    tone: "signal" | "ink";
+    /** Load animation delay, ms */
+    delay?: number;
+}
+
+const { product, tone, delay = 0 } = Astro.props;
+---
+<article style={`--delay: ${delay}ms`} class:list={["motion-rise group relative flex min-h-[25rem] flex-col gap-4 rounded-[3px] p-6 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-8", tone === "signal" ? "on-signal" : "on-ink"]}>
+    <h3 class="font-display text-4xl leading-none font-semibold tracking-[-0.04em] text-ink sm:text-[2.6rem]">
+        <a href={product.url} target="_blank" rel="noopener" class="underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors duration-300 group-hover:decoration-current motion-reduce:transition-none">
+            <span class="absolute inset-0 rounded-[3px]"></span>
+            {product.name}
+        </a>
+    </h3>
+    <p class="font-display text-lg font-medium tracking-tight text-ink">{product.tagline}</p>
+    <ul class="text-sm text-body" aria-label={`${product.name} topics`}>
+        {product.highlights.map((highlight) => <li class="border-t border-line py-1.5">{highlight}</li>)}
+    </ul>
+    <div class="mt-auto flex items-baseline justify-between gap-4 pt-4">
+        <span class="font-mono text-xs text-muted">{product.host}</span>
+        <span class="inline-flex items-center gap-1 text-sm font-medium text-ink">
+            Visit
+            <Icon name="arrow-up-right" class="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </span>
+    </div>
+</article>

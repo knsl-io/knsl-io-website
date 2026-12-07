@@ -1,0 +1,35 @@
+---
+import PageHeader from "../components/PageHeader.astro";
+import Base from "../layouts/Base.astro";
+import { siteInfo } from "../lib/site";
+---
+<Base title="Privacy Policy" path="/privacy-policy">
+    <PageHeader title="Privacy Policy" />
+
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <article class="prose-journal max-w-[68ch]">
+            <p>Last updated: December 7, 2026</p>
+            <p>knsl.io is the website of KNSL, the independent studio of Alexis Kinsella. This policy explains what information is processed when you visit it. In short: very little, and none of it is used to identify or track you.</p>
+
+            <h2 id="what-we-collect">What we collect</h2>
+            <ul>
+                <li><p><strong>No accounts, no forms.</strong> You can browse everything without signing up. There is no account, form or payment on this site.</p></li>
+                <li><p><strong>Audience measurement.</strong> Visits are counted with <a href="https://umami.is/">Umami Cloud</a>, which is cookieless and does not collect personal data. It records aggregated information only: pages viewed, referring site, browser, device type and country. Umami Cloud data is hosted in the European Union. See the <a href="/cookie-policy">Cookie Policy</a> for details.</p></li>
+                <li><p><strong>Hosting logs.</strong> Like any web host, ours receives technical information with each request, including your IP address. We do not have access to these logs; see <a href="#hosting">Hosting</a> below.</p></li>
+                <li><p><strong>Emails you send us.</strong> If you write to us, we use your email address and message only to answer you.</p></li>
+            </ul>
+
+            <h2 id="what-we-do-not-do">What we do not do</h2>
+            <p>We do not sell, rent or share personal data, we do not use advertising, and we do not set cookies or build profiles of readers.</p>
+
+            <h2 id="hosting">Hosting</h2>
+            <p>The site is a set of static pages served by <a href="https://pages.github.com/">GitHub Pages</a>, a service of GitHub, Inc. (United States). GitHub logs the IP addresses of visitors for security purposes, as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. Apart from the Umami analytics script, the site loads nothing from third parties: fonts and images are served with the pages.</p>
+
+            <h2 id="your-rights">Your rights</h2>
+            <p>Under the GDPR you can ask to access, correct or delete personal data we hold about you, such as an email you sent us. Write to <a href={`mailto:${siteInfo.email}`}>{siteInfo.email}</a> and we will answer within one month. You can also lodge a complaint with your data protection authority (in France, the <a href="https://www.cnil.fr/">CNIL</a>).</p>
+
+            <h2 id="changes">Changes</h2>
+            <p>If this policy changes, the new version will be published on this page with an updated date.</p>
+        </article>
+    </div>
+</Base>

@@ -1,0 +1,27 @@
+---
+import PageHeader from "../components/PageHeader.astro";
+import Base from "../layouts/Base.astro";
+import { siteInfo } from "../lib/site";
+---
+<Base title="Cookie Policy" path="/cookie-policy">
+    <PageHeader title="Cookie Policy" />
+
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <article class="prose-journal max-w-[68ch]">
+            <p>Last updated: October 31, 2026</p>
+
+            <h2 id="no-cookies">This site sets no cookies</h2>
+            <p>knsl.io does not set cookies, first-party or third-party, and does not use advertising or cross-site tracking. That is why there is no cookie banner.</p>
+
+            <h2 id="local-storage">Your theme choice</h2>
+            <p>If you pick a light or dark theme with the switch in the header, the choice is saved in your browser's local storage under the key <code>knsl-theme</code>, so the site remembers it on your next visit. It never leaves your device and is not sent to us. Choosing &ldquo;system&rdquo; removes it, and you can also clear it from your browser settings at any time.</p>
+
+            <h2 id="analytics">Audience measurement</h2>
+            <p>We count visits with <a href="https://umami.is/">Umami Cloud</a>, a privacy-focused analytics service. Umami does not use cookies, does not collect personal data, and does not track you across websites. It only records aggregated information such as the pages viewed, the referring site, the browser, the device type and the country, which helps us understand which pages are useful. Umami Cloud data is hosted in the European Union.</p>
+            <p>You can block the Umami script with any content blocker; the site works exactly the same without it.</p>
+
+            <h2 id="contact-us">Contact us</h2>
+            <p>If you have any questions, see the <a href="/privacy-policy">Privacy Policy</a> or write to <a href={`mailto:${siteInfo.email}`}>{siteInfo.email}</a>.</p>
+        </article>
+    </div>
+</Base>
